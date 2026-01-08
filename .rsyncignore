@@ -1,0 +1,7 @@
+.git
+.idea
+.gitignore
+.rsyncignore
+from-cpy.sh
+to-cpy.sh
+boot_out.txt
