@@ -1,5 +1,4 @@
 import time
-from math import ldexp
 
 import board
 import displayio
@@ -7,11 +6,12 @@ import neopixel
 import terminalio
 from adafruit_display_text import label
 from adafruit_ticks import ticks_ms, ticks_add, ticks_less
-from digitalio import DigitalInOut, Direction, Pull
 from adafruit_debouncer import Debouncer
 
-import keypad
-from adafruit_pybadger import pybadger, pybadger_base
+from adafruit_pybadger import pybadger
+
+MAX_LED = 1
+MIN_LED = 0.01
 
 RED = (255, 0, 0)
 YELLOW = (255, 128, 0)
@@ -26,7 +26,7 @@ NEOPIXEL_COUNT = 5
 def main():
     print(f'Starting up: {ticks_ms()}')
 
-    led_brightness = 0.01
+    led_brightness = MIN_LED
     neopixel_wait_time = 500
 
     tones = (524, 660, 784, 1046)
@@ -48,38 +48,35 @@ def main():
     a = Debouncer(lambda: pybadger.button.a)
 
 
-    # display = board.DISPLAY
-    # print(f'Waiting for display: {ticks_ms()}')
-    # # wait until we can draw
-    # time.sleep(display.time_to_refresh)
-    #
-    # print(f'Setting up display: {ticks_ms()}')
-    # # main group to hold everything
-    # main_group = displayio.Group()
-    #
-    # # white background. Scaled to save RAM
-    # bg_bitmap = displayio.Bitmap(display.width // 8, display.height // 8, 1)
-    # bg_palette = displayio.Palette(1)
-    # bg_palette[0] = 0xFFFFFF
-    # bg_sprite = displayio.TileGrid(bg_bitmap, x=0, y=0, pixel_shader=bg_palette)
-    # bg_group = displayio.Group(scale=8)
-    # bg_group.append(bg_sprite)
-    # main_group.append(bg_group)
-    #
-    # another_text = label.Label(
-    #     terminalio.FONT,
-    #     scale=2,
-    #     text="Hello, World!",
-    #     color=0x000000,
-    # )
-    # # centered
-    # another_text.anchor_point = (0.5, 0.5)
-    # another_text.anchored_position = (display.width // 2, display.height // 2)
-    # main_group.append(another_text)
-    #
-    # # show the main group and refresh.
-    # display.root_group = main_group
-    # display.refresh()
+    display = board.DISPLAY
+
+    print(f'Setting up display: {ticks_ms()}')
+    # main group to hold everything
+    main_group = displayio.Group()
+
+    # white background. Scaled to save RAM
+    bg_bitmap = displayio.Bitmap(display.width // 8, display.height // 8, 1)
+    bg_palette = displayio.Palette(1)
+    bg_palette[0] = 0xFFFFFF
+    bg_sprite = displayio.TileGrid(bg_bitmap, x=0, y=0, pixel_shader=bg_palette)
+    bg_group = displayio.Group(scale=8)
+    bg_group.append(bg_sprite)
+    main_group.append(bg_group)
+
+    another_text = label.Label(
+        terminalio.FONT,
+        scale=1,
+        text="Hello, World!",
+        color=0x000000,
+    )
+    # centered
+    another_text.anchor_point = (0.5, 0.5)
+    another_text.anchored_position = (display.width // 2, display.height // 2)
+    main_group.append(another_text)
+
+    # show the main group and refresh.
+    display.root_group = main_group
+    display.refresh()
 
     should_rotate = True
 
@@ -104,10 +101,10 @@ def main():
 
         if start.fell:
             if should_rotate:
-                print("STOP-ping LED animation")
+                print("STOP  LED animation")
                 should_rotate = False
             else:
-                print("START-ing LED animation")
+                print("START LED animation")
                 should_rotate = True
 
         if pybadger.button.right:
@@ -117,23 +114,35 @@ def main():
 
         update_brightness = False
         if up.fell:
-            led_brightness += 0.05
-            if led_brightness > 1: led_brightness = 1
-            print(f'Brightness UP: {led_brightness}')
-            update_brightness = True
+            if led_brightness >= MAX_LED:
+                led_brightness = MAX_LED
+                print(f'Brightness already MAX')
+            else:
+                led_brightness += 0.05
+                print(f'Brightness UP: {led_brightness}')
+                update_brightness = True
         if down.fell:
-            led_brightness -= 0.05
-            if led_brightness < 0.01: led_brightness = 0.01
-            print(f'Brightness DOWN: {led_brightness}')
-            update_brightness = True
+            if led_brightness <= MIN_LED:
+                led_brightness = MIN_LED
+                print(f'Brightness already MIN')
+            else:
+                led_brightness -= 0.05
+                print(f'Brightness DOWN: {led_brightness}')
+                update_brightness = True
         if a.fell:
-            led_brightness = 1.0
-            print(f'Brightness MAX')
-            update_brightness = True
+            if led_brightness < MAX_LED:
+                led_brightness = 1.0
+                update_brightness = True
+                print(f'Brightness to MAX')
+            else:
+                print(f'Brightness already MAX')
         if b.fell:
-            led_brightness = 0.01
-            print(f'Brightness MIN')
-            update_brightness = True
+            if led_brightness > MIN_LED:
+                led_brightness = 0.01
+                update_brightness = True
+                print(f'Brightness to MIN')
+            else:
+                print(f'Brightness already MIN')
 
         if update_brightness:
             pixels.deinit()
