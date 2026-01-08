@@ -85,7 +85,7 @@ def main():
 
     print(f'Running: {ticks_ms()}')
     deadline = ticks_add(ticks_ms(), neopixel_wait_time)
-    l2r = True
+    l2r = False
     while True:
         if should_rotate:
             if not ticks_less(ticks_ms(), deadline):
