@@ -14,19 +14,22 @@ MAX_LED = 1
 MIN_LED = 0.01
 
 RED = (255, 0, 0)
-YELLOW = (255, 128, 0)
+ORANGE = (153, 51, 0)
+YELLOW = (153, 102, 0)
 GREEN = (0, 255, 0)
 BLUE = (0, 0, 255)
-PURPLE = (128, 0, 128)
+PURPLE = (102, 0, 204)
+VIOLET = (153, 0, 153)
 WHITE = (255, 255, 255)
-colors = [RED, YELLOW, GREEN, BLUE, PURPLE]
+BLACK = (0, 0, 0)
+colors = [RED, ORANGE, YELLOW, GREEN, BLUE, PURPLE, VIOLET, WHITE, BLACK]
 
 NEOPIXEL_COUNT = 5
 
 def main():
     print(f'Starting up: {ticks_ms()}')
 
-    led_brightness = MIN_LED
+    led_brightness = 0.1
     neopixel_wait_time = 500
 
     tones = (524, 660, 784, 1046)
@@ -153,9 +156,9 @@ def main():
 def rotate(pixels, l2r=True):
     global colors
     if l2r:
-        x = NEOPIXEL_COUNT - 1
+        x = len(colors) -1
     else:
-        x = -(NEOPIXEL_COUNT - 1)
+        x = -(len(colors) - 1)
     colors = colors[x:] + colors[:x]
     for i in range(NEOPIXEL_COUNT):
         pixels[i] = colors[i]
